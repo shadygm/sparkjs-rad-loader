@@ -1,19 +1,23 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SparkLoader } from '@sparkjsdev/spark';
+import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import GUI from 'lil-gui';
 
 // Scene setup
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111111);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 1000);
 camera.position.set(0, 0, 3);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.body.appendChild(renderer.domElement);
+
+// Spark renderer
+const spark = new SparkRenderer({ renderer });
+scene.add(spark);
 
 // Controls
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -31,27 +35,31 @@ const gui = new GUI();
 gui.add(settings, 'lod', 0.1, 2.0).name('LOD Scale').onChange(updateLOD);
 gui.add(settings, 'pointSize', 0.1, 3.0).name('Point Size').onChange(updatePointSize);
 
-let sparkMesh = null;
+let splatMesh = null;
 
 // Load RAD file from ArrayBuffer
 async function loadSplatFromBuffer(buffer, filename = 'dropped.rad') {
   try {
     // Remove existing mesh
-    if (sparkMesh) {
-      scene.remove(sparkMesh);
-      sparkMesh.geometry.dispose();
-      if (sparkMesh.material) sparkMesh.material.dispose();
-      sparkMesh = null;
+    if (splatMesh) {
+      scene.remove(splatMesh);
+      splatMesh.dispose();
+      splatMesh = null;
     }
 
-    const loader = new SparkLoader();
-    const splat = await loader.parseAsync(buffer);
+    // Create SplatMesh from file bytes
+    splatMesh = new SplatMesh({
+      fileBytes: new Uint8Array(buffer),
+      fileName: filename,
+      lod: true
+    });
+    scene.add(splatMesh);
 
-    sparkMesh = splat.mesh;
-    scene.add(sparkMesh);
+    // Wait for splats to load
+    await splatMesh.loaded;
 
     // Center camera on the splat
-    const box = new THREE.Box3().setFromObject(sparkMesh);
+    const box = new THREE.Box3().setFromObject(splatMesh);
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
 
@@ -86,14 +94,14 @@ async function loadDefaultSplat() {
 }
 
 function updateLOD() {
-  if (sparkMesh && sparkMesh.material && sparkMesh.material.uniforms) {
-    sparkMesh.material.uniforms.lodScale.value = settings.lod;
+  if (splatMesh && splatMesh.material && splatMesh.material.uniforms) {
+    splatMesh.material.uniforms.lodScale.value = settings.lod;
   }
 }
 
 function updatePointSize() {
-  if (sparkMesh && sparkMesh.material && sparkMesh.material.uniforms) {
-    sparkMesh.material.uniforms.pointSize.value = settings.pointSize;
+  if (splatMesh && splatMesh.material && splatMesh.material.uniforms) {
+    splatMesh.material.uniforms.pointSize.value = settings.pointSize;
   }
 }
 

@@ -37,6 +37,7 @@ jobs:
 
       - name: Copy node_modules to dist
         run: |
+          mkdir -p dist/node_modules
           cp -r node_modules/three dist/node_modules/
           cp -r node_modules/@sparkjsdev dist/node_modules/
           cp -r node_modules/lil-gui dist/node_modules/
