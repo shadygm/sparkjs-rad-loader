@@ -2,7 +2,7 @@
 
 A minimal web-based renderer for Gaussian Splatting RAD files with drag-and-drop support.
 
-**[Live Demo](https://yourusername.github.io/sparkjs-rad-loader)**
+**[Live Demo](https://shadygm.github.io/sparkjs-rad-loader)**
 
 ## Features
 
