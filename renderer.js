@@ -42,7 +42,7 @@ function makeSplatIndexColoring() {
 
 // GUI
 const gui = new GUI();
-gui.add(settings, 'splatBudget', 1, 10000000).name('Splat Budget').onChange(updateSplatBudget);
+gui.add(settings, 'splatBudget', 1, 10000000, 10000).name('Splat Budget').onChange(updateSplatBudget);
 gui.add(splatColoring, "value").name("Splat index coloring").onChange(updateSplatColoring);
 gui.add(settings, 'invertY').name('Invert Y Axis').onChange(updateInvertY);
 
