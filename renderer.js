@@ -27,13 +27,15 @@ controls.dampingFactor = 0.05;
 // Settings
 const settings = {
   lod: 1.0,
-  pointSize: 1.0
+  pointSize: 1.0,
+  splatBudget: 1000000
 };
 
 // GUI
 const gui = new GUI();
 gui.add(settings, 'lod', 0.1, 2.0).name('LOD Scale').onChange(updateLOD);
 gui.add(settings, 'pointSize', 0.1, 3.0).name('Point Size').onChange(updatePointSize);
+gui.add(settings, 'splatBudget', 1, 10000000).name('Splat Budget').onChange(updateSplatBudget);
 
 let splatMesh = null;
 
@@ -103,6 +105,10 @@ function updatePointSize() {
   if (splatMesh && splatMesh.material && splatMesh.material.uniforms) {
     splatMesh.material.uniforms.pointSize.value = settings.pointSize;
   }
+}
+
+function updateSplatBudget() {
+  spark.lodSplatCount = settings.splatBudget;
 }
 
 // Drop zone UI
